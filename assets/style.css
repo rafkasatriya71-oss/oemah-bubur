@@ -1,0 +1,64 @@
+:root{--ac:#ff7a18;--cf:#d6a77a}
+*{-webkit-tap-highlight-color:transparent}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#eef0f8;background:#0b0d17;
+ background-image:radial-gradient(60% 40% at 10% 0%,rgba(255,122,24,.28),transparent),radial-gradient(50% 40% at 100% 20%,rgba(168,85,247,.22),transparent),radial-gradient(60% 40% at 50% 100%,rgba(214,167,122,.18),transparent);background-attachment:fixed}
+h1,h2,.menu-t{font-family:'Sora',sans-serif}
+.glass{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:20px;backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.inp{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:.7rem .9rem;color:#fff;outline:0}
+.inp:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(255,122,24,.25)}
+.inp option{color:#111}.inp::placeholder{color:#8b93ad}
+.btn{background:linear-gradient(135deg,#ff7a18,#ff4d6d);color:#fff;font-weight:700;border-radius:14px;padding:.7rem 1.2rem;box-shadow:0 6px 20px rgba(255,90,60,.4);transition:.15s}
+.btn:active{transform:scale(.96)}
+.btn.bg-green-600{background:linear-gradient(135deg,#22c55e,#0ea5a4);box-shadow:0 6px 20px rgba(34,197,94,.4)}
+.hero{text-align:center;padding:1.2rem 0 1.4rem}
+.hero h1{font-size:2rem;font-weight:800;background:linear-gradient(90deg,#ffb347,#ff4d6d);-webkit-background-clip:text;color:transparent}
+.hero p{color:#aab1c9;font-size:.9rem}.emo{font-size:2.6rem}
+.menu-n{border-top:3px solid #fb923c}.menu-g{border-top:3px solid var(--cf)}.menu-t{font-size:1.15rem}
+.chip{display:inline-block;padding:.2rem .7rem;border-radius:999px;font-size:.8rem;font-weight:700;background:rgba(255,255,255,.12)}
+.c-DIMASAK{background:rgba(251,191,36,.18);color:#fbbf24;animation:pl 1.4s infinite}
+.c-SELESAI{background:rgba(34,197,94,.2);color:#4ade80}.c-MENUNGGU{color:#9aa3b8}
+.row{display:flex;justify-content:space-between;align-items:center;padding:.5rem 0;font-weight:600}
+.ready{text-align:center;font:800 1.6rem Sora,sans-serif;padding:1.6rem;border-radius:22px;margin-bottom:.8rem;background:linear-gradient(135deg,#22c55e,#14b8a6);animation:glow 1.6s infinite}
+@keyframes pl{50%{opacity:.5}}
+@keyframes glow{0%,100%{box-shadow:0 0 12px rgba(34,197,94,.4)}50%{box-shadow:0 0 40px rgba(34,197,94,.85)}}
+.text-stone-500,.text-stone-400{color:#9aa3b8!important}.text-red-600{color:#fb7185!important}
+.bg-stone-200{background:rgba(255,255,255,.12)!important;color:#fff}
+.text-4xl.font-bold{background:linear-gradient(90deg,#ffb347,#ff4d6d);-webkit-background-clip:text;color:transparent}
+#qr img,#qr canvas{background:#fff;padding:10px;border-radius:16px}
+a{color:#ffb347}
+
+.pill{display:inline-block;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);padding:.25rem .8rem;border-radius:999px;font-size:.8rem;font-weight:700;margin-bottom:.6rem}
+.hero h1{line-height:1.15}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.75rem;margin-bottom:1rem}
+@media(max-width:340px){.grid{grid-template-columns:1fr}}
+.prod{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:20px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.ph{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#ff9a3c,#ff4d6d);overflow:hidden}
+.menu-g .ph{background:linear-gradient(135deg,#8b5e3c,#3b2314)}
+.ph img{width:100%;height:100%;object-fit:cover;transition:.3s}.prod:active .ph img{transform:scale(1.05)}
+.ph.nofoto::before{content:attr(data-e);font-size:3.2rem}
+.pb{padding:.75rem}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(3px);z-index:40}
+.sh{position:fixed;left:0;right:0;bottom:0;max-width:36rem;margin:auto;z-index:50;background:#14172a;border:1px solid rgba(255,255,255,.12);border-radius:26px 26px 0 0;padding:1rem 1rem 1.3rem;max-height:88vh;overflow:auto;animation:up .25s ease}
+@keyframes up{from{transform:translateY(100%)}}
+.grab{width:44px;height:5px;background:rgba(255,255,255,.25);border-radius:9px;margin:0 auto .9rem}
+.lbl{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:#9aa3b8;margin:.7rem 0 .35rem;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem}
+.ch{padding:.45rem .9rem;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);font-weight:600;font-size:.9rem}
+.ch.on{background:linear-gradient(135deg,#ff7a18,#ff4d6d);border-color:transparent;box-shadow:0 4px 14px rgba(255,90,60,.4)}
+.step{display:flex;align-items:center;gap:1rem}.step b{font-size:1.6rem;min-width:2rem;text-align:center}
+.step button{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.12);font-size:1.4rem;font-weight:700}
+.bar{position:fixed;left:12px;right:12px;bottom:12px;max-width:34rem;margin:auto;z-index:30;display:flex;justify-content:space-between;align-items:center;padding:.7rem .9rem;border-radius:20px;background:rgba(20,23,42,.92);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.15);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.row button{color:#fb7185;font-weight:700;padding:0 .4rem}
+.btn:disabled{opacity:.4;filter:grayscale(1);box-shadow:none}
+.pay{display:flex;gap:.7rem;align-items:center;text-align:left;width:100%;padding:.75rem;margin-bottom:.5rem;border-radius:16px;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.15)}
+.pay small{color:#9aa3b8;font-weight:400}.pay.on{border-color:#ff7a18;background:rgba(255,122,24,.12);box-shadow:0 0 0 3px rgba(255,122,24,.2)}.pi{font-size:1.8rem}
+
+/* ---- menu dinamis, banyak foto, admin ---- */
+.ph{position:relative}
+.car{display:flex;width:100%;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.car::-webkit-scrollbar{display:none}
+.car img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:center}
+.cnt{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.6);padding:1px 8px;border-radius:99px;font-size:.7rem;font-weight:700;color:#fff}
+.ph.big{aspect-ratio:16/10;border-radius:18px;margin-bottom:.8rem}
+.thumb{width:64px;height:64px;object-fit:cover;border-radius:12px;background:rgba(255,255,255,.1);flex:0 0 auto}
+textarea.inp{resize:vertical}

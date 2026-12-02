@@ -1,0 +1,108 @@
+{
+ "toko": {
+  "Nama_Toko": "Oemah Bubur",
+  "Tagline": "Bubur Fenomenal Nusantara · rasa yang dirindukan"
+ },
+ "menu": [
+  {
+   "nama": "Bur Jodo",
+   "harga": 10000,
+   "kat": "Bubur",
+   "desk": "",
+   "foto": [
+    "menu/bur-jodo.jpg"
+   ],
+   "opsi": []
+  },
+  {
+   "nama": "Kolak",
+   "harga": 8000,
+   "kat": "Lainnya",
+   "desk": "",
+   "foto": [
+    "menu/kolak.jpg"
+   ],
+   "opsi": []
+  },
+  {
+   "nama": "Bur Mix Cenil",
+   "harga": 10000,
+   "kat": "Bubur",
+   "desk": "",
+   "foto": [
+    "menu/bur-mix-cenil.jpg"
+   ],
+   "opsi": []
+  },
+  {
+   "nama": "Bur Ubi",
+   "harga": 8000,
+   "kat": "Bubur",
+   "desk": "",
+   "foto": [
+    "menu/bur-ubi.jpg"
+   ],
+   "opsi": []
+  },
+  {
+   "nama": "Bur Ganepo",
+   "harga": 8000,
+   "kat": "Bubur",
+   "desk": "",
+   "foto": [
+    "menu/bur-ganepo.jpg"
+   ],
+   "opsi": []
+  },
+  {
+   "nama": "Bur Sumsum",
+   "harga": 8000,
+   "kat": "Bubur",
+   "desk": "",
+   "foto": [
+    "menu/bur-sumsum.jpg"
+   ],
+   "opsi": []
+  },
+  {
+   "nama": "Cilok SD",
+   "harga": 10000,
+   "kat": "Lainnya",
+   "desk": "",
+   "foto": [
+    "menu/cilok-sd.jpg"
+   ],
+   "opsi": []
+  },
+  {
+   "nama": "Bur Tan Jo",
+   "harga": 10000,
+   "kat": "Bubur",
+   "desk": "",
+   "foto": [
+    "menu/bur-tan-jo.jpg"
+   ],
+   "opsi": []
+  },
+  {
+   "nama": "Bur Jo Pol",
+   "harga": 8000,
+   "kat": "Bubur",
+   "desk": "",
+   "foto": [
+    "menu/bur-jo-pol.jpg"
+   ],
+   "opsi": []
+  },
+  {
+   "nama": "Bur Tan Pol",
+   "harga": 10000,
+   "kat": "Bubur",
+   "desk": "",
+   "foto": [
+    "menu/bur-tan-pol.jpg"
+   ],
+   "opsi": []
+  }
+ ]
+}
