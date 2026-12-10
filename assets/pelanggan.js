@@ -14,6 +14,7 @@ function cnt(el) { const s = el.parentNode.querySelector(".cnt"); if (s) s.textC
 const idOk = v => /^[A-Z0-9-]{4,40}$/.test(v);
 function lacak() { const v = $("#lid").value.trim().toUpperCase(); if (!idOk(v)) { $("#lid").value = ""; return $("#lid").placeholder = "ID tidak valid, contoh: ORD-1202-AB3C"; } localStorage.setItem("oid", v); track(v); }
 async function cust() {
+  muat();
   const qid = (new URLSearchParams(location.search).get("id") || "").trim().toUpperCase(); // link ?id=ID-PESANAN langsung membuka status pesanan
   if (idOk(qid)) { localStorage.setItem("oid", qid); try { history.replaceState(null, "", location.pathname); } catch (e) {} }
   if (localStorage.getItem("oid")) return track(localStorage.getItem("oid"));
@@ -25,7 +26,7 @@ async function cust() {
   $("#app").innerHTML = `<div class="hero"><span class="pill">${OPEN ? "🛍️ Pre-Order · Take Away" : "🔒 Ditutup"}</span><h1>${esc(CFG.Nama_Toko || "Self Order")}</h1><p>${OPEN ? esc(CFG.Tagline || "") + (CFG.Tanggal_Ambil ? " · ambil tanggal " + tglAmbil() : "") : "Pemesanan sudah ditutup. Terima kasih!"}</p></div>
     <div class="glass p-3 mb-3 flex gap-2 items-center"><input id="lid" class="${IN} !mb-0 flex-1" placeholder="Sudah pesan? Masukkan ID pesanan" autocapitalize="characters"><button class="${BTN}" onclick="lacak()">Lacak</button></div>
     <div id="mn" class="text-center text-stone-500">Memuat menu…</div><div id="bar"></div><div id="sheet"></div>`;
-  try { MENU = (await get({action:"get_menu"})).menu || []; } catch (e) { return $("#mn").textContent = "Gagal memuat menu, coba muat ulang."; }
+  try { MENU = (await get({action:"get_menu"})).menu || []; } catch (e) { return $("#mn").innerHTML = `Gagal memuat menu (server lambat atau tidak terjangkau).<br><button class="btn mt-3" onclick="cust()">Coba lagi</button>`; }
   drawMenu();
 }
 const prod = m => `<div class="prod">${car(m)}<div class="pb"><b class="menu-t">${esc(m.nama)}</b><div class="text-sm text-stone-500">${rp(m.harga)}</div>${m.desk ? `<div class="text-xs text-stone-500 mt-1">${esc(m.desk)}</div>` : ""}
@@ -86,6 +87,7 @@ const LBL = {MENUNGGU_BAYAR:"Menunggu Bayar 💳", ANTRI:"Dijadwalkan 📅", DIM
 const CLS = {DIMASAK:"c-DIMASAK", SIAP_DIAMBIL:"c-SELESAI", SELESAI:"c-SELESAI"};
 const itemsOf = o => { try { return JSON.parse(o.Detail_Item) || []; } catch (e) { return []; } };
 async function track(id) {
+  muat();
   await loadConfig();
   if (!GAS_WEBAPP_URL) return setupKode();
   $("#app").innerHTML = `<div id="t"></div>`;

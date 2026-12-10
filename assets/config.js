@@ -10,7 +10,6 @@ let CFG = { Nama_Toko: "", Tagline: "", Tanggal_Ambil: "", Nomor_Cash: "", Nama_
 async function loadConfig() {
   if (!GAS_WEBAPP_URL) { try { const c = await fetch(ASSET_BASE + "config.json?t=" + Date.now()).then(r => r.json()); if (c.Kode_Backend) GAS_WEBAPP_URL = urlDariKode(c.Kode_Backend); } catch (e) {} }
   if (!GAS_WEBAPP_URL) return;
-  try { const r = await fetch(GAS_WEBAPP_URL + "?action=get_config").then(r => r.json()); if (r.config) CFG = { ...CFG, ...r.config }; } catch (e) {}
+  try { const r = await tfetch(GAS_WEBAPP_URL + "?action=get_config", {}, 12000); if (r.config) CFG = { ...CFG, ...r.config }; } catch (e) {}
 }
 // Halaman: / (pelanggan) | /admin/ (kasir + dapur + kelola menu)
-/ Halaman: / (pelanggan) | /admin/ (kasir + dapur + kelola menu)

@@ -4,8 +4,16 @@ const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const sid = x => String(x ?? "").replace(/[^\w-]/g, "");
 const IN = "inp w-full mb-2", CARD = "glass p-4 mb-3";
 const BTN = "btn";
-const api = b => fetch(GAS_WEBAPP_URL, {method:"POST", headers:{"Content-Type":"text/plain"}, body:JSON.stringify(b)}).then(r => r.json());
-const get = p => fetch(GAS_WEBAPP_URL + "?" + new URLSearchParams(p)).then(r => r.json());
+// fetch dengan batas waktu, supaya halaman tidak menggantung kalau server Google lambat bangun
+const tfetch = (u, o, ms) => { const c = new AbortController(), t = setTimeout(() => c.abort(), ms); return fetch(u, {...o, signal: c.signal}).then(r => r.json()).finally(() => clearTimeout(t)); };
+const api = b => tfetch(GAS_WEBAPP_URL, {method:"POST", headers:{"Content-Type":"text/plain"}, body:JSON.stringify(b)}, 60000);
+const get = p => tfetch(GAS_WEBAPP_URL + "?" + new URLSearchParams(p), {}, 25000);
+// layar sementara + penanganan galat: halaman tidak pernah kosong
+const muat = () => { $("#app").innerHTML = `<div data-muat class="glass p-6 mt-10 text-center"><div class="text-4xl mb-2">⏳</div><div class="font-bold">Memuat…</div><div class="text-sm text-stone-500 mt-2 slowhint">Server sedang bangun, tunggu sebentar ya.</div></div>`; };
+const gagal = (m) => { $("#app").innerHTML = `<div class="glass p-6 mt-10 text-center"><div class="text-4xl mb-2">⚠️</div><div class="font-bold mb-1">Tidak bisa memuat halaman</div><div class="text-sm text-stone-500 mb-3">${esc(m || "Coba lagi sebentar.")}</div><button class="btn w-full" onclick="location.reload()">Coba lagi</button><button class="underline text-sm mt-3" onclick="setupKode()">Atur kode backend</button></div>`; };
+const macet = () => { const a = $("#app"); return a && (!a.innerHTML.trim() || a.querySelector("[data-muat]")); };
+window.addEventListener("error", e => { if (macet()) gagal("Terjadi kesalahan: " + (e.message || "")); });
+window.addEventListener("unhandledrejection", e => { if (macet()) gagal("Server tidak merespons. " + ((e.reason && e.reason.message) || "")); });
 const beep = () => { try { const a = new AudioContext(), o = a.createOscillator(); o.connect(a.destination); o.frequency.value = 880; o.start(); o.stop(a.currentTime + .5); } catch (e) {} };
 const tglId = s => { const p = String(s).split("-"), b = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"]; return +p[2] + " " + b[+p[1] - 1] + " " + p[0]; };
 // Foto disimpan di Google Drive (id file) atau URL https biasa
@@ -28,6 +36,7 @@ function setupKode() {
 }
 
 async function guard(role, next) {
+  muat();
   await loadConfig();
   if (!GAS_WEBAPP_URL) return setupKode();
   const s = JSON.parse(sessionStorage.getItem("s_" + role) || "null");
