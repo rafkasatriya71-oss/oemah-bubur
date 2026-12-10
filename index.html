@@ -1,12 +1,20 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Self Order</title>
+<script>
+/* Diagnostik: kalau ada file gagal dimuat / error, tampilkan sebabnya di layar (bukan layar kosong). Versi 2026-12-02c */
+window.__E=[];
+addEventListener("error",function(e){var t=e.target,m=t&&(t.src||t.href)?"Gagal memuat file: "+String(t.src||t.href).replace(location.origin,""):(e.message||"error")+" ["+String(e.filename||"").split("/").pop()+":"+e.lineno+"]";__E.push(String(m).replace(/[<>&]/g,""))},true);
+window.diag=function(m){var a=document.getElementById("app");if(!a)return;a.innerHTML='<div class="glass" style="padding:1.25rem;margin-top:2.5rem"><b>⚠️ Halaman tidak bisa dimulai</b><p style="margin:.5rem 0;font-size:.85rem;opacity:.85">'+m+'</p><div style="font-size:.75rem;opacity:.75;word-break:break-all;margin-bottom:.5rem">'+(__E.join("<br>")||"(tidak ada detail error)")+'</div><button class="btn" onclick="location.reload()">Muat ulang</button><div style="font-size:.65rem;opacity:.5;margin-top:.75rem">v2026-12-02c</div></div>'};
+setTimeout(function(){var a=document.getElementById("app");if(a&&(!a.innerHTML.trim()||a.querySelector("[data-static]")))diag("Skrip aplikasi tidak berjalan. cust="+typeof cust+", muat="+typeof muat+", loadConfig="+typeof loadConfig+", guard="+typeof guard)},4000);
+</script>
+
 <script src="https://cdn.tailwindcss.com/3.4.17"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&family=Sora:wght@600;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&family=Sora:wght@600;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/style.css?v=20261203">
 </head>
 <body class="min-h-screen">
-<div id="app" class="max-w-xl mx-auto p-3 pb-24"></div>
-<script src="assets/config.js"></script><script src="assets/common.js"></script>
-<script src="assets/pelanggan.js"></script>
-<script>cust();</script>
+<div id="app" class="max-w-xl mx-auto p-3 pb-24"><div data-static style="padding:3rem 1rem;text-align:center;color:#bbb;font-family:sans-serif">⏳ Memuat…</div></div>
+<script src="assets/config.js?v=20261203"></script><script src="assets/common.js?v=20261203"></script>
+<script src="assets/pelanggan.js?v=20261203"></script>
+<script>if(typeof cust==="function"){try{cust()}catch(e){__E.push(String(e).replace(/[<>&]/g,""));diag("Terjadi kesalahan saat memulai.")}}else diag("File aplikasi tidak lengkap atau belum ter-upload semua (folder assets). Upload ulang seluruh isi zip, lalu muat ulang.");</script>
 </body></html>
