@@ -6,7 +6,7 @@ const urlDariKode = k => { k = String(k || "").trim(); return !k ? "" : /^https?
 let GAS_WEBAPP_URL = (() => { try { const q = new URLSearchParams(location.search).get("k"); if (q) localStorage.setItem("kode_backend", q.trim()); return urlDariKode(q || localStorage.getItem("kode_backend")); } catch (e) { return ""; } })();
 const kodeBackend = () => (GAS_WEBAPP_URL.match(/\/macros\/s\/([^/]+)\/exec/) || [])[1] || GAS_WEBAPP_URL;
 const ASSET_BASE = document.currentScript.src.replace(/config\.js.*$/, "");
-let CFG = { Nama_Toko: "", Tagline: "", Tanggal_Ambil: "", Nomor_Cash: "", Nama_Qris: "", Gambar_Qris: "", Nama_Admin: "" };
+let CFG = { Nama_Toko: "", Tagline: "", Nomor_Cash: "", Nama_Qris: "", Gambar_Qris: "", Nama_Admin: "" };
 async function loadConfig() {
   if (!GAS_WEBAPP_URL) { try { const c = await fetch(ASSET_BASE + "config.json?t=" + Date.now()).then(r => r.json()); if (c.Kode_Backend) GAS_WEBAPP_URL = urlDariKode(c.Kode_Backend); } catch (e) {} }
   if (!GAS_WEBAPP_URL) return;

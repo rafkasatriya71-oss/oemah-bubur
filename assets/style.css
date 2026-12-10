@@ -67,3 +67,4 @@ textarea.inp{resize:vertical}
 button,input,textarea,select{color:inherit;font-family:inherit}
 .slowhint{opacity:0;animation:tampil .4s 5s forwards}
 @keyframes tampil{to{opacity:1}}
+.dsc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}

@@ -63,13 +63,13 @@ function card(o) {
     act = (qr ? `<div class="text-sm mt-2">Pengirim: <b>${esc(o.Nama_Pengirim || "-")}</b><br>${u.startsWith("https://") ? `<a class="underline text-sky-400" target="_blank" rel="noopener" href="${esc(u)}">🖼️ Lihat bukti transfer</a>` : `<span class="text-amber-400">Belum ada bukti transfer</span>`}</div>`
       : `<input type="number" inputmode="numeric" class="${IN} mt-2" placeholder="Uang diterima" value="${esc(cash[id] || "")}" oninput="cashIn('${id}',${tot},this)"><div class="text-sm mb-2" id="kb-${id}">${kemb(id, tot)}</div>`) +
       `<div class="flex gap-2 mt-2"><button class="${BTN} bg-green-600 flex-1" onclick="act('${id}','payment')">✅ ${qr ? "Verifikasi & Lunas" : "Terima Pembayaran"}</button><button class="ch" onclick="act('${id}','batal')">${dc === id ? "Yakin batal?" : "Batal"}</button></div>`;
-  } else if (st === "ANTRI") act = `<div class="text-sm text-stone-500 mt-2">📅 Terjadwal${CFG.Tanggal_Ambil ? " · ambil " + tglId(CFG.Tanggal_Ambil) : ""}</div><button class="${BTN} w-full mt-2" onclick="act('${id}','masak')">🍳 Mulai Masak</button>`;
-  else if (st === "DIMASAK") act = `<button class="${BTN} bg-green-600 w-full mt-2" onclick="act('${id}','siap')">✅ Tandai Siap Diambil</button>`;
-  else if (st === "SIAP_DIAMBIL") act = `<button class="${BTN} w-full mt-2" onclick="act('${id}','selesai')">📦 Sudah Diambil (Selesai)</button>`;
+  } else if (st === "ANTRI") act = `<div class="text-sm text-stone-500 mt-2">🕒 Antri</div><button class="${BTN} w-full mt-2" onclick="act('${id}','masak')">🍳 Mulai Masak</button>`;
+  else if (st === "DIMASAK") act = `<button class="${BTN} bg-green-600 w-full mt-2" onclick="act('${id}','siap')">✅ Tandai Siap</button>`;
+  else if (st === "SIAP_DIAMBIL") act = `<button class="${BTN} w-full mt-2" onclick="act('${id}','selesai')">📦 Selesai (sudah diterima)</button>`;
   const cls = st === "DIMASAK" ? "c-DIMASAK" : st === "SELESAI" || st === "SIAP_DIAMBIL" ? "c-SELESAI" : "c-MENUNGGU";
   return `<div class="glass p-4 mb-3"><div class="flex justify-between items-start gap-2"><div><b>${esc(o.ID_Pesanan)}</b><div class="text-sm">${esc(o.Nama_Pemesan)} · <a class="underline text-sky-400" target="_blank" href="https://wa.me/${sid(o.No_HP)}">${esc(o.No_HP)}</a></div></div><span class="chip ${cls}">${esc(st.replace(/_/g, " "))}</span></div>
     <div class="mt-2">${itemsA(o).map(i => `<div class="text-sm">${i.qty}× <b>${esc(i.nama)}</b><span class="text-stone-500"> ${opsiA(i)}</span></div>`).join("")}</div>
-    <div class="row"><span>${qr ? "📱 QRIS" : "💵 Cash"} · ${o.Status_Pembayaran === "LUNAS" ? "Lunas" : "Belum bayar"}</span><b>${rp(tot)}</b></div>${act}</div>`;
+    <div class="row"><span>${/makan/i.test(o.Tipe_Pesanan) ? "🍽️ Makan di tempat" : "🥡 Ambil"} · ${qr ? "📱 QRIS" : "💵 Cash"} · ${o.Status_Pembayaran === "LUNAS" ? "Lunas" : "Belum bayar"}</span><b>${rp(tot)}</b></div>${act}</div>`;
 }
 async function act(id, type) {
   if (type === "batal" && dc !== id) { dc = id; return drawLst(); }
@@ -173,7 +173,6 @@ function setHtml() {
   const c = CFG, link = new URL("../", location.href).href;
   return `<div class="glass p-4 mb-3"><div class="lbl">Nama toko</div><input id="s1" class="${IN}" value="${esc(c.Nama_Toko)}">
   <div class="lbl">Tagline</div><input id="s2" class="${IN}" value="${esc(c.Tagline)}">
-  <div class="lbl">Tanggal ambil (kosongkan = tanpa batas)</div><input id="s3" type="date" class="${IN}" value="${esc(c.Tanggal_Ambil)}">
   <div class="lbl">WhatsApp cash (08xxx)</div><input id="s4" type="tel" class="${IN}" value="${esc(c.Nomor_Cash ? "0" + c.Nomor_Cash.slice(2) : "")}">
   <div class="lbl">Nama admin (tampil di pesan WA)</div><input id="s6" class="${IN}" value="${esc(c.Nama_Admin)}">
   <div class="lbl">Nama merchant QRIS</div><input id="s5" class="${IN}" value="${esc(c.Nama_Qris)}">
@@ -191,6 +190,6 @@ async function qrisUp(el) {
 }
 async function setSave() {
   const v = id => $(id).value.trim();
-  const r = await call("save_settings", {set: {Nama_Toko: v("#s1"), Tagline: v("#s2"), Tanggal_Ambil: v("#s3"), Nomor_Cash: v("#s4"), Nama_Admin: v("#s6"), Nama_Qris: v("#s5"), Gambar_Qris: qrisId}});
+  const r = await call("save_settings", {set: {Nama_Toko: v("#s1"), Tagline: v("#s2"), Nomor_Cash: v("#s4"), Nama_Admin: v("#s6"), Nama_Qris: v("#s5"), Gambar_Qris: qrisId}});
   if (r.status === "success") { CFG = {...CFG, ...r.config}; drawTop(); toast("✔ Pengaturan tersimpan"); } else toast(r.message || "Gagal");
 }

@@ -1,9 +1,11 @@
-/* ============ PELANGGAN (Take Away) ============ */
-let MENU = [], KATS = ["Semua"], KAT = "Semua", OPEN = true, cart = [], f = {}, co = {nama:"", hp:"", pay:"QRIS"}, lastBukti;
+/* ============ PELANGGAN (Makan di tempat / Ambil) ============ */
+let MENU = [], KATS = ["Semua"], KAT = "Semua", cart = [], f = {}, co = {nama:"", hp:"", pay:"QRIS", tipe:(() => { try { return localStorage.getItem("tipe") || ""; } catch (e) { return ""; } })()}, lastBukti;
 const menuOf = id => MENU.find(m => m.id === id);
 const total = () => cart.reduce((a, c) => a + (menuOf(c.id) ? menuOf(c.id).harga * c.qty : 0), 0);
 const hpCash = () => CFG.Nomor_Cash ? "0" + CFG.Nomor_Cash.slice(2) : "";
-const tglAmbil = () => CFG.Tanggal_Ambil ? tglId(CFG.Tanggal_Ambil) : "hari ini";
+const tipeMakan = o => /makan/i.test(o.Tipe_Pesanan);
+const tipeLbl = o => tipeMakan(o) ? "🍽️ Makan di tempat" : "🥡 Ambil";
+const tipeOpt = (v, i, t, d) => `<button class="pay ${co.tipe === v ? "on" : ""}" onclick="setCo('tipe','${v}')"><span class="pi">${i}</span><span><b>${t}</b><br><small>${d}</small></span></button>`;
 const payOpt = (v, i, t, d) => `<button class="pay ${co.pay === v ? "on" : ""}" onclick="setCo('pay','${v}')"><span class="pi">${i}</span><span><b>${t}</b><br><small>${d}</small></span></button>`;
 const opsiTxt = i => Object.entries(i.opsi || {}).map(([k, v]) => esc(k) + ": " + esc(v)).join(" · ") + (i.cat ? (Object.keys(i.opsi || {}).length ? " · " : "") + "📝 " + esc(i.cat) : "");
 
@@ -21,16 +23,14 @@ async function cust() {
   await loadConfig();
   if (!GAS_WEBAPP_URL) return setupKode();
   cart = [];
-  const today = new Date().toLocaleDateString("sv-SE", {timeZone:"Asia/Jakarta"});
-  OPEN = !CFG.Tanggal_Ambil || today <= CFG.Tanggal_Ambil;
-  $("#app").innerHTML = `<div class="hero"><span class="pill">${OPEN ? "🛍️ Pre-Order · Take Away" : "🔒 Ditutup"}</span><h1>${esc(CFG.Nama_Toko || "Self Order")}</h1><p>${OPEN ? esc(CFG.Tagline || "") + (CFG.Tanggal_Ambil ? " · ambil tanggal " + tglAmbil() : "") : "Pemesanan sudah ditutup. Terima kasih!"}</p></div>
+  $("#app").innerHTML = `<div class="hero"><span class="pill">🍽️ Makan di tempat · 🥡 Ambil</span><h1>${esc(CFG.Nama_Toko || "Self Order")}</h1><p>${esc(CFG.Tagline || "")}</p></div>
     <div class="glass p-3 mb-3 flex gap-2 items-center"><input id="lid" class="${IN} !mb-0 flex-1" placeholder="Sudah pesan? Masukkan ID pesanan" autocapitalize="characters"><button class="${BTN}" onclick="lacak()">Lacak</button></div>
     <div id="mn" class="text-center text-stone-500">Memuat menu…</div><div id="bar"></div><div id="sheet"></div>`;
   try { MENU = (await get({action:"get_menu"})).menu || []; } catch (e) { return $("#mn").innerHTML = `Gagal memuat menu (server lambat atau tidak terjangkau).<br><button class="btn mt-3" onclick="cust()">Coba lagi</button>`; }
   drawMenu();
 }
-const prod = m => `<div class="prod">${car(m)}<div class="pb"><b class="menu-t">${esc(m.nama)}</b><div class="text-sm text-stone-500">${rp(m.harga)}</div>${m.desk ? `<div class="text-xs text-stone-500 mt-1">${esc(m.desk)}</div>` : ""}
-  <button class="${BTN} w-full mt-2" ${OPEN && m.aktif ? "" : "disabled"} onclick="openSheet('${sid(m.id)}')">${!OPEN ? "Ditutup" : m.aktif ? "+ Pesan" : "Habis"}</button></div></div>`;
+const prod = m => `<div class="prod">${car(m)}<div class="pb"><b class="menu-t">${esc(m.nama)}</b><div class="text-sm text-stone-500">${rp(m.harga)}</div>${m.desk ? `<div class="dsc text-xs text-stone-500 mt-1">${esc(m.desk)}</div>` : ""}
+  <button class="${BTN} w-full mt-2" ${m.aktif ? "" : "disabled"} onclick="openSheet('${sid(m.id)}')">${m.aktif ? "+ Pesan" : "Habis"}</button></div></div>`;
 function setKat(i) { KAT = KATS[i]; drawMenu(); }
 function drawMenu() {
   KATS = ["Semua", ...new Set(MENU.map(m => m.kat).filter(Boolean))];
@@ -47,7 +47,7 @@ function openSheet(id) {
   const m = menuOf(id); if (!m) return;
   f = {id, q:1, cat:"", opsi:Object.fromEntries(m.opsi.map(g => [g.nama, g.pilihan[0]]))};
   $("#sheet").innerHTML = `<div class="ov" onclick="closeSheet()"></div><div class="sh"><div class="grab"></div>${car(m, true)}
-    <h2 class="menu-t text-xl">${esc(m.nama)}</h2><div class="text-sm text-stone-500">${rp(m.harga)}${m.desk ? " · " + esc(m.desk) : ""}</div>
+    <h2 class="menu-t text-xl">${esc(m.nama)}</h2><div class="text-sm text-stone-500">${rp(m.harga)}</div>${m.desk ? `<p class="text-sm mt-2" style="white-space:pre-line">${esc(m.desk)}</p>` : ""}
     <div class="lbl">Jumlah</div><div class="step"><button onclick="stp(-1)">−</button><b id="sq">1</b><button onclick="stp(1)">+</button></div>
     ${m.opsi.map((g, gi) => `<div class="lbl">${esc(g.nama)}</div><div class="chips" id="og${gi}">${optHtml(m, gi)}</div>`).join("")}
     <input class="${IN} mt-3" placeholder="Catatan (opsional)" oninput="f.cat=this.value">
@@ -65,8 +65,11 @@ function closeSheet() { $("#sheet").innerHTML = ""; }
 function setCo(k, v) { co[k] = v; drawCo(); }
 function rmItem(i) { cart.splice(i, 1); drawBar(); cart.length ? drawCo() : closeSheet(); }
 function drawCo() {
-  $("#sheet").innerHTML = `<div class="ov" onclick="closeSheet()"></div><div class="sh"><div class="grab"></div><h2 class="menu-t text-xl">Keranjang</h2><div class="text-sm text-stone-500 mb-2">📅 Diambil: ${tglAmbil()} · Take Away</div>
+  $("#sheet").innerHTML = `<div class="ov" onclick="closeSheet()"></div><div class="sh"><div class="grab"></div><h2 class="menu-t text-xl">Keranjang</h2>
     ${cart.map((c, i) => { const m = menuOf(c.id); return `<div class="row"><div>${c.qty}× ${esc(m.nama)}<div class="text-xs text-stone-500">${opsiTxt(c)}</div></div><button onclick="rmItem(${i})">✕</button></div>`; }).join("")}
+    <div class="lbl">Makan di tempat atau ambil?</div>
+    ${tipeOpt("MAKAN", "🍽️", "Makan di tempat", "Dinikmati di sini")}
+    ${tipeOpt("AMBIL", "🥡", "Ambil", "Dibawa pulang / dibungkus")}
     <input class="${IN} mt-2" placeholder="Nama pemesan" value="${esc(co.nama)}" oninput="co.nama=this.value">
     <input type="tel" class="${IN}" placeholder="No. WhatsApp (08xxx)" value="${esc(co.hp)}" oninput="co.hp=this.value">
     <div class="lbl">Cara pembayaran</div>
@@ -77,13 +80,14 @@ function drawCo() {
 }
 async function submitOrder() {
   if (!co.nama.trim() || !co.hp.trim()) return $("#ce").textContent = "Nama dan No. WhatsApp wajib diisi";
-  const r = await api({action:"create_order", nama:co.nama.trim(), hp:co.hp.trim(), metode:co.pay, items:cart.map(c => ({id:c.id, qty:c.qty, opsi:c.opsi, cat:c.cat}))});
+  if (!co.tipe) return $("#ce").textContent = "Pilih makan di tempat atau ambil";
+  const r = await api({action:"create_order", nama:co.nama.trim(), hp:co.hp.trim(), metode:co.pay, tipe:co.tipe, items:cart.map(c => ({id:c.id, qty:c.qty, opsi:c.opsi, cat:c.cat}))});
   if (r.status !== "success") return $("#ce").textContent = r.message || "Gagal";
-  localStorage.setItem("oid", r.id);
+  localStorage.setItem("oid", r.id); try { localStorage.setItem("tipe", co.tipe); } catch (e) {}
   track(r.id);
 }
 
-const LBL = {MENUNGGU_BAYAR:"Menunggu Bayar 💳", ANTRI:"Dijadwalkan 📅", DIMASAK:"Sedang Dibuat ⏳", SIAP_DIAMBIL:"Siap Diambil ✅", SELESAI:"Selesai ✅", BATAL:"Dibatalkan ⛔"};
+const LBL = {MENUNGGU_BAYAR:"Menunggu Bayar 💳", ANTRI:"Antri 🕒", DIMASAK:"Sedang Dibuat ⏳", SIAP_DIAMBIL:"Siap ✅", SELESAI:"Selesai ✅", BATAL:"Dibatalkan ⛔"};
 const CLS = {DIMASAK:"c-DIMASAK", SIAP_DIAMBIL:"c-SELESAI", SELESAI:"c-SELESAI"};
 const itemsOf = o => { try { return JSON.parse(o.Detail_Item) || []; } catch (e) { return []; } };
 async function track(id) {
@@ -100,7 +104,7 @@ async function track(id) {
     if (!built) {
       built = true;
       $("#t").innerHTML = `<div class="${CARD}"><div class="text-sm">ID Pesanan</div><div class="text-xl font-bold">${esc(o.ID_Pesanan)}</div><div class="text-xs text-stone-500">Simpan ID ini: dengan ID ini kamu bisa cek status pesanan kapan saja, dari alamat web mana pun. <button class="underline" onclick="navigator.clipboard&&navigator.clipboard.writeText('${sid(o.ID_Pesanan)}');this.textContent='Tersalin ✓'">Salin ID</button></div>
-        <div>${esc(o.Nama_Pemesan)} · ${rp(o.Total_Harga)}</div><span class="chip mt-1">${o.Metode_Pembayaran === "QRIS" ? "📱 QRIS" : "💵 Bayar Cash"}</span>
+        <div>${esc(o.Nama_Pemesan)} · ${rp(o.Total_Harga)}</div><span class="chip mt-1">${tipeLbl(o)}</span> <span class="chip mt-1">${o.Metode_Pembayaran === "QRIS" ? "📱 QRIS" : "💵 Bayar Cash"}</span>
         <div class="mt-2">${itemsOf(o).map(i => `<div class="text-sm">${i.qty}× ${esc(i.nama)}<span class="text-stone-500"> ${opsiTxt(i)}</span></div>`).join("")}</div></div>
         <div id="pay" class="${CARD} flex flex-col items-center"></div><div id="st"></div><button class="${BTN} mt-3" onclick="newOrder()">Pesan baru</button>`;
       const box = $("#pay");
@@ -108,14 +112,14 @@ async function track(id) {
       else if (o.Metode_Pembayaran === "QRIS") box.innerHTML = qrisBox(o);
       else {
         box.innerHTML = `<div class="mb-1 font-bold">Bayar Cash</div><div class="text-sm text-stone-500 mb-2 text-center">${hpCash() ? `Hubungi ${hpCash()} lewat WhatsApp, sebutkan ID pesanan, lalu bayar cash.` : "Tunjukkan QR ini ke admin lalu bayar cash."} Pesanan diproses setelah pembayaran dikonfirmasi.</div><div id="qr"></div>
-          ${CFG.Nomor_Cash ? `<a class="${BTN} mt-3" target="_blank" href="https://wa.me/${CFG.Nomor_Cash}?text=${encodeURIComponent("Halo, saya mau bayar cash untuk pesanan " + o.ID_Pesanan)}">💬 Chat WhatsApp ${hpCash()}</a>` : ""}<div class="text-xs text-stone-500 mt-2 text-center">Atau tunjukkan QR di atas ke admin saat mengambil.</div>`;
-        new QRCode($("#qr"), {text:o.ID_Pesanan, width:200, height:200});
+          ${CFG.Nomor_Cash ? `<a class="${BTN} mt-3" target="_blank" href="https://wa.me/${CFG.Nomor_Cash}?text=${encodeURIComponent("Halo, saya mau bayar cash untuk pesanan " + o.ID_Pesanan)}">💬 Chat WhatsApp ${hpCash()}</a>` : ""}<div class="text-xs text-stone-500 mt-2 text-center">Atau tunjukkan QR di atas ke admin saat membayar.</div>`;
+        if (typeof QRCode !== "undefined") new QRCode($("#qr"), {text:o.ID_Pesanan, width:200, height:200}); else $("#qr").textContent = o.ID_Pesanan;
       }
     }
     if (!lunas && !batal && o.Metode_Pembayaran === "QRIS") drawBukti(o);
     if ((lunas || batal) && $("#pay")) $("#pay").remove();
     const siap = o.Status_Pesanan === "SIAP_DIAMBIL";
-    $("#st").innerHTML = (o.Status_Pesanan === "ANTRI" ? `<div class="${CARD} text-center">📅 Pesananmu terjadwal. Ambil tanggal <b>${tglAmbil()}</b></div>` : "") + (siap ? `<div class="ready">✅ PESANAN SIAP DIAMBIL!</div>` : "") +
+    $("#st").innerHTML = (o.Status_Pesanan === "ANTRI" ? `<div class="${CARD} text-center">🕒 Pesananmu sudah masuk antrian.</div>` : "") + (siap ? `<div class="ready">${tipeMakan(o) ? "✅ PESANAN SIAP! Silakan ambil di kasir." : "✅ PESANAN SIAP DIAMBIL!"}</div>` : "") +
       `<div class="${CARD}"><div class="row">Status<span class="chip ${CLS[o.Status_Pesanan] || "c-MENUNGGU"}">${LBL[o.Status_Pesanan] || esc(o.Status_Pesanan)}</span></div></div>`;
     if (siap && !alerted) { alerted = true; beep(); }
   };
